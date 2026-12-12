@@ -3,11 +3,12 @@ import { tokenFrom } from "../_lib/session.js";
 export default async function handler(req, res) {
   const token = tokenFrom(req);
   if (!token) return res.status(401).json({ message: "Not logged in" });
-  const { path = [], ...rest } = req.query;
-  const p = Array.isArray(path) ? path.join("/") : path;
+  const url = new URL(req.url, "http://localhost");
+  const p = decodeURIComponent(url.pathname.replace(/^\/api\/me\/?/, ""));
+  url.searchParams.delete("path");
   const ok = (req.method === "GET" && (p === "user" || p === "user/repos")) || (req.method === "POST" && p === "user/repos");
   if (!ok) return res.status(403).json({ message: "Not allowed" });
-  const qs = new URLSearchParams(rest).toString();
+  const qs = url.searchParams.toString();
   try {
     const r = await fetch(`https://api.github.com/${p}${qs ? "?" + qs : ""}`, {
       method: req.method,

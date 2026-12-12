@@ -22,7 +22,12 @@ function Layout() {
   const rate = useStore((s) => s.rate);
   const { user, logout } = useAuth();
   const { theme, toggle } = useTheme();
-  useEffect(() => { refreshRate(); const t = setInterval(refreshRate, 30000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    refreshRate();
+    const t = setInterval(refreshRate, 30000);
+    window.addEventListener("focus", refreshRate); // refresh when you come back to the tab
+    return () => { clearInterval(t); window.removeEventListener("focus", refreshRate); };
+  }, []);
   const cls = rate ? (rate.remaining / rate.limit <= 0.15 ? "crit" : rate.remaining / rate.limit <= 0.4 ? "warn" : "") : "";
   return (
     <div className="app">

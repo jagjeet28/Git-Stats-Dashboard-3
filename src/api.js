@@ -7,7 +7,14 @@ export const session = {
   onRate: null,
 };
 export const setToken = (t) => { session.token = t.trim(); localStorage.setItem("gs-token", session.token); };
-export const refreshRate = () => api.get("/rate_limit").catch(() => {}); // does not use up your limit
+// Reads the limit from the response body too (not only headers), so the badge always fills in. Does not use up your limit.
+export const refreshRate = () =>
+  api.get("/rate_limit")
+    .then((r) => {
+      const c = r.data?.resources?.core;
+      if (c) session.onRate?.({ "x-ratelimit-remaining": c.remaining, "x-ratelimit-limit": c.limit });
+    })
+    .catch(() => {});
 export const api = axios.create({
   // on Vercel we call our own /api/github function (token stays on the server)
   baseURL: import.meta.env.VITE_USE_PROXY === "true" ? "/api/github" : "https://api.github.com",
