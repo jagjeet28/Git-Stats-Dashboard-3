@@ -17,7 +17,7 @@ export const refreshRate = () =>
     .catch(() => {});
 export const api = axios.create({
   // on Vercel we call our own /api/github function (token stays on the server)
-  baseURL: import.meta.env.VITE_USE_PROXY === "true" ? "/api/github" : "https://api.github.com",
+  baseURL: import.meta.env.PROD || import.meta.env.VITE_USE_PROXY === "true" ? "/api/github" : "https://api.github.com",
   headers: { Accept: "application/vnd.github+json" },
 });
 

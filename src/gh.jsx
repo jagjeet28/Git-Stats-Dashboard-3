@@ -4,7 +4,7 @@
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import axios from "axios";
 
-export const oauthMode = import.meta.env.VITE_USE_PROXY === "true";
+export const oauthMode = import.meta.env.PROD || import.meta.env.VITE_USE_PROXY === "true";
 export const ghApi = axios.create({ baseURL: oauthMode ? "/api/me" : "https://api.github.com" });
 ghApi.interceptors.request.use((c) => {
   const t = sessionStorage.getItem("gs-pat");
