@@ -9,7 +9,9 @@ export default async function handler(req, res) {
   const headers = { Accept: "application/vnd.github+json", "User-Agent": "git-stats-dashboard" };
   if (process.env.GITHUB_TOKEN) headers.Authorization = `Bearer ${process.env.GITHUB_TOKEN}`;
   try {
-    const r = await fetch(`https://api.github.com/${p}${qs ? "?" + qs : ""}`, { headers });
+    const target = `https://api.github.com/${p}${qs ? "?" + qs : ""}`;
+    let r = await fetch(target, { headers });
+    if (r.status === 401 && headers.Authorization) { delete headers.Authorization; r = await fetch(target, { headers }); }
     ["x-ratelimit-remaining", "x-ratelimit-limit", "x-ratelimit-reset"].forEach((h) => { const v = r.headers.get(h); if (v) res.setHeader(h, v); });
     // the live limit must never be cached; everything else is cached for 5 minutes
     res.setHeader("Cache-Control", p === "rate_limit" ? "no-store" : "s-maxage=300, stale-while-revalidate=600");
